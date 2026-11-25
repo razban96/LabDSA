@@ -158,7 +158,7 @@ struct MinHeap {
     void decrease(int v) { up(pos[v]); }
 
     int pop() {
-        int top = a, last = a.back();
+        int top = a[0], last = a.back();
         a.pop_back();
         pos[top] = -1;
         if (!a.empty()) {
@@ -343,16 +343,16 @@ static bool loadGraph(const std::string& file, Graph& g, std::string& err) {
         if (!parseNums(line, v)) { err = where + "whole numbers were expected"; return false; }
         if (n < 0) {
             if (v.size() == 1) {
-                n = v;
+                n = v[0];
                 if (!std::getline(in, line) || !parseNums(line, v) || v.size() != 1) {
                     err = "n must be followed by m";
                     return false;
                 }
                 nr++;
-                m = v;
+                m = v[0];
             } else if (v.size() == 2) {
-                n = v;
-                m = v;
+                n = v[0];
+                m = v[1];
             } else {
                 err = where + "the first line must contain n and m";
                 return false;
@@ -376,18 +376,18 @@ static bool loadGraph(const std::string& file, Graph& g, std::string& err) {
 
         if (v.size() != 3) { err = where + "an edge has the form: u v c"; return false; }
 
-        if (v < -MAX_COST || v > MAX_COST) {
+        if (v[2] < -MAX_COST || v[2] > MAX_COST) {
             err = where + "the cost must be between -10^9 and 10^9";
             return false;
         }
 
-        if (v == v) { err = where + "the edge connects a vertex to itself"; return false; }
+        if (v[0] == v[1]) { err = where + "the edge connects a vertex to itself"; return false; }
 
-        eu.push_back(v);
-        ev.push_back(v);
-        ec.push_back(v);
+        eu.push_back(v[0]);
+        ev.push_back(v[1]);
+        ec.push_back(v[2]);
         lineOf.push_back(nr);
-        low = std::min(low, std::min(v, v));
+        low = std::min(low, std::min(v[0], v[1]));
     }
 
     if (n < 0) { err = "the file is empty"; return false; }
@@ -539,7 +539,7 @@ static double timeIt(F run, Mst& result, int& runs) {
     return total / runs;
 }
 
-static const char* const ALG_NAME = {
+static const char* const ALG_NAME[] = {
     "Prim, array", "Prim, heap",
     "Kruskal, disjoint sets", "Kruskal, labels"
 };
@@ -595,7 +595,7 @@ static void doubling(int n0, int count, int degree, const std::string& csv) {
     out << "n,m,prim_vector_ms,prim_heap_ms,kruskal_dsu_ms,kruskal_labels_ms\n";
     std::cout << std::right << std::setw(9) << "n" << std::setw(11) << "m";
 
-    const char* const head = {"P-array", "P-heap", "K-dsu", "K-labels"};
+    const char* const head[] = {"P-array", "P-heap", "K-dsu", "K-labels"};
     for (const char* h : head) std::cout << std::setw(12) << h;
     std::cout << " (ms)\n";
 
@@ -661,12 +661,12 @@ static Ask askNum(const std::string& prompt, long long lo, long long hi, long lo
     if (line.empty() && dflt) { x = *dflt; return OK; }
 
     std::vector<long long> v;
-    if (!parseNums(line, v) || v.size() != 1 || v < lo || v > hi) {
+    if (!parseNums(line, v) || v.size() != 1 || v[0] < lo || v[0] > hi) {
         std::cout << "Invalid value: enter a whole number between "
                   << lo << " and " << hi << ".\n";
         return BAD;
     }
-    x = v;
+    x = v[0];
     return OK;
 }
 
@@ -767,11 +767,11 @@ int main(int argc, char** argv) {
     if (argc > 1) {
         std::string err;
         Graph h;
-        if (loadGraph(argv, h, err)) {
+        if (loadGraph(argv[1], h, err)) {
             g = h;
-            std::cout << "Loaded " << argv << ".\n";
+            std::cout << "Loaded " << argv[1] << ".\n";
         } else {
-            std::cout << argv << ": " << err << ".\n";
+            std::cout << argv[1] << ": " << err << ".\n";
             return 1;
         }
     } else {

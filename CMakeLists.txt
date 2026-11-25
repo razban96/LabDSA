@@ -40,5 +40,5 @@ add_executable(roy_floyd Roy-Floyd/royfloyd.cpp)
 target_include_directories(roy_floyd PRIVATE Roy-Floyd)
 
 # Target 7: Prim Kruskal
-add_executable(prim_kruskal PrimKruskal/main.cpp)
-target_include_directories(prim_kruskal PRIVATE PrimKruskal/main.cpp)
+add_executable(prim_kruskal PrimKruskal/prim_kruskal.cpp)
+target_include_directories(prim_kruskal PRIVATE PrimKruskal)
