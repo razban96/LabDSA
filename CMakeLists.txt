@@ -42,3 +42,7 @@ target_include_directories(roy_floyd PRIVATE Roy-Floyd)
 # Target 7: Prim Kruskal
 add_executable(prim_kruskal PrimKruskal/prim_kruskal.cpp)
 target_include_directories(prim_kruskal PRIVATE PrimKruskal)
+
+# Target 8: Maximum Flow
+add_executable(max_flow MaxFlow/maxflow.cpp)
+target_include_directories(max_flow PRIVATE MaxFlow)
