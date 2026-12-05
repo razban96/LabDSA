@@ -46,3 +46,7 @@ target_include_directories(prim_kruskal PRIVATE PrimKruskal)
 # Target 8: Maximum Flow
 add_executable(max_flow MaxFlow/maxflow.cpp)
 target_include_directories(max_flow PRIVATE MaxFlow)
+
+# Target 9: Substring Search - Knuth-Morris-Pratt
+add_executable(kmp KMP/kmp.cpp)
+target_include_directories(kmp PRIVATE KMP)
