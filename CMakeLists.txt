@@ -48,5 +48,12 @@ add_executable(max_flow MaxFlow/maxflow.cpp)
 target_include_directories(max_flow PRIVATE MaxFlow)
 
 # Target 9: Substring Search - Knuth-Morris-Pratt
-add_executable(kmp KMP/kmp.cpp)
+add_custom_command(
+        OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/input.in
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        ${CMAKE_CURRENT_SOURCE_DIR}/KMP/input.in
+        ${CMAKE_CURRENT_BINARY_DIR}/input.in
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/KMP/input.in
+)
+add_executable(kmp KMP/kmp.cpp KMP/input.in ${CMAKE_CURRENT_BINARY_DIR}/input.in)
 target_include_directories(kmp PRIVATE KMP)

@@ -301,11 +301,23 @@ bool twoNumbers(const string &s, long long &a, long long &b) {
          s.find_first_not_of(" \t0123456789") == string::npos;
 }
 
-// File format: empty lines and lines starting with # are ignored; the first
-// line may be "n m" (the lengths, as in the ADS git), followed by a line with
-// the text and a line with the pattern.
+// File format: empty lines and lines starting with # or // are ignored; the
+// first line may be "n m" (the lengths, as in the ADS git), followed by a line
+// with the text and a line with the pattern.
 bool loadFile(const string &name, Data &d, string &err) {
-  ifstream f(name.c_str(), ios::binary);
+  string actualName = name;
+  ifstream f(actualName.c_str(), ios::binary);
+  if (!f && name.find('/') == string::npos && name.find('\\') == string::npos) {
+    const string candidates[] = {"KMP/" + name, "../KMP/" + name};
+    for (const string &cand : candidates) {
+      f.clear();
+      f.open(cand.c_str(), ios::binary);
+      if (f) {
+        actualName = cand;
+        break;
+      }
+    }
+  }
   if (!f) {
     err = "the file \"" + name + "\" cannot be opened";
     return false;
@@ -318,7 +330,8 @@ bool loadFile(const string &name, Data &d, string &err) {
     no++;
     if (!s.empty() && s[s.size() - 1] == '\r')
       s.erase(s.size() - 1);
-    if (trim(s).empty() || s[0] == '#')
+    string trimmed = trim(s);
+    if (trimmed.empty() || trimmed[0] == '#' || trimmed.rfind("//", 0) == 0)
       continue;
     lines.push_back(s);
     lineNo.push_back(no);
@@ -345,7 +358,7 @@ bool loadFile(const string &name, Data &d, string &err) {
 
   d.text = lines[first];
   d.pattern = lines[first + 1];
-  d.source = name;
+  d.source = actualName;
 
   if (header &&
       (n != (long long)d.text.size() || m != (long long)d.pattern.size()))
@@ -933,11 +946,11 @@ int main(int argc, char **argv) {
       break;
     }
     case 2: {
-      cout << "File [data/Input.in]: ";
+      cout << "File [input.in]: ";
       string f;
       if (readLine(f)) {
         if (trim(f).empty())
-          f = "data/Input.in";
+          f = "input.in";
         Data x;
         if (loadFile(trim(f), x, err)) {
           d = x;
